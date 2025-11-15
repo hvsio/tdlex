@@ -1,0 +1,8 @@
+go 1.24
+
+toolchain go1.24.10
+
+use (
+	./02-async/01-goroutines
+	./project
+)
