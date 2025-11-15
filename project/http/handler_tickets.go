@@ -19,8 +19,9 @@ func (h Handler) PostTicketsConfirmation(c echo.Context) error {
 	}
 
 	for _, ticketId := range request.Tickets {
-		h.queueWorker.Send(worker.Message{Task: worker.TaskAppendToTracker, TicketID: ticketId})
-		h.queueWorker.Send(worker.Message{Task: worker.TaskIssueReceipt, TicketID: ticketId})
+		h.queueWorker.Send(
+			worker.Message{Task: worker.TaskAppendToTracker, TicketID: ticketId},
+			worker.Message{Task: worker.TaskIssueReceipt, TicketID: ticketId})
 	}
 
 	return c.NoContent(http.StatusOK)

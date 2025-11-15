@@ -12,24 +12,26 @@ import (
 )
 
 type Service struct {
-	echoRouter *echo.Echo
+	echoRouter  *echo.Echo
+	queueWorker *worker.Worker
 }
 
 func New(
-	spreadsheetsAPI ticketsHttp.SpreadsheetsAPI,
-	receiptsService ticketsHttp.ReceiptsService,
+	spreadsheetsAPI worker.SpreadsheetsAPI,
+	receiptsService worker.ReceiptsService,
 ) Service {
 	queueWorker := worker.NewWorker(spreadsheetsAPI, receiptsService)
 	echoRouter := ticketsHttp.NewHttpRouter(queueWorker)
 
-	go queueWorker.Run(context.Background())
-
 	return Service{
-		echoRouter: echoRouter,
+		echoRouter:  echoRouter,
+		queueWorker: queueWorker,
 	}
 }
 
 func (s Service) Run(ctx context.Context) error {
+	go s.queueWorker.Run(ctx)
+
 	err := s.echoRouter.Start(":8080")
 	if err != nil && !errors.Is(err, stdHTTP.ErrServerClosed) {
 		return err
